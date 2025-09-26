@@ -1,0 +1,122 @@
+-- Mobile GUI AutoFarm + Toast Text 
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- ========== Toast ==========
+local TOAST_GUI_NAME = "HaodepzaiToasts"
+local toastGui = playerGui:FindFirstChild(TOAST_GUI_NAME)
+if not toastGui then
+    toastGui = Instance.new("ScreenGui")
+    toastGui.Name = TOAST_GUI_NAME
+    toastGui.ResetOnSpawn = false
+    toastGui.Parent = playerGui
+end
+
+local function showAnimatedText("haodepzai")
+    local container = toastGui:FindFirstChild("ToastContainer")
+    if not container then
+        container = Instance.new("Frame")
+        container.Name = "ToastContainer"
+        container.Size = UDim2.new(1, 0, 0, 0)
+        container.Position = UDim2.new(0, 0, 0.08, 0)
+        container.BackgroundTransparency = 1
+        container.Parent = toastGui
+    end
+
+    local label = Instance.new("TextLabel")
+    label.AnchorPoint = Vector2.new(0.5, 0)
+    label.Size = UDim2.new(0, 300, 0, 44)
+    label.Position = UDim2.new(0.5, 0, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = Color3.fromRGB(255,255,255)
+    label.TextScaled = true
+    label.Font = Enum.Font.GothamSemibold
+    label.TextTransparency = 1
+    label.Parent = container
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Thickness = 1
+    stroke.Transparency = 0.7
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    stroke.Parent = label
+
+    local tweenInInfo = TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    local tweenOutInfo = TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+    local tweenIn = TweenService:Create(label, tweenInInfo, {TextTransparency = 0, Size = UDim2.new(0, 300, 0, 48)})
+    local tweenOut = TweenService:Create(label, tweenOutInfo, {TextTransparency = 1, Position = UDim2.new(0.5, 0, 0, -40)})
+    local strokeIn = TweenService:Create(stroke, tweenInInfo, {Transparency = 0.4})
+
+    tweenIn:Play()
+    strokeIn:Play()
+    tweenIn.Completed:Connect(function()
+        delay(0.9, function()
+            tweenOut:Play()
+            local strokeOut = TweenService:Create(stroke, tweenOutInfo, {Transparency = 1})
+            strokeOut:Play()
+            tweenOut.Completed:Connect(function()
+                if label and label.Parent then
+                    label:Destroy()
+                end
+            end)
+        end)
+    end)
+end
+
+-- ========== GUI ==========
+local screenGui = Instance.new("ScreenGui", playerGui)
+local frame = Instance.new("Frame", screenGui)
+frame.Size = UDim2.new(0, 160, 0, 200)
+frame.Position = UDim2.new(0, 20, 0.5, -100)
+frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+frame.BackgroundTransparency = 0.2
+frame.Active = true
+frame.Draggable = true
+
+local autoFarmButton = Instance.new("TextButton", frame)
+autoFarmButton.Size = UDim2.new(1, -20, 0, 40)
+autoFarmButton.Position = UDim2.new(0, 10, 0, 20)
+autoFarmButton.Text = "Auto Farm"
+autoFarmButton.BackgroundColor3 = Color3.fromRGB(40,40,40)
+autoFarmButton.TextColor3 = Color3.new(1,1,1)
+
+local flyButton = Instance.new("TextButton", frame)
+flyButton.Size = UDim2.new(1, -20, 0, 40)
+flyButton.Position = UDim2.new(0, 10, 0, 80)
+flyButton.Text = "Fly"
+flyButton.BackgroundColor3 = Color3.fromRGB(40,40,40)
+flyButton.TextColor3 = Color3.new(1,1,1)
+
+local autoAttackButton = Instance.new("TextButton", frame)
+autoAttackButton.Size = UDim2.new(1, -20, 0, 40)
+autoAttackButton.Position = UDim2.new(0, 10, 0, 140)
+autoAttackButton.Text = "Auto Attack"
+autoAttackButton.BackgroundColor3 = Color3.fromRGB(40,40,40)
+autoAttackButton.TextColor3 = Color3.new(1,1,1)
+
+-- ========== Logic demo ==========
+local autoFarm = false
+local fly = false
+local autoAttack = false
+
+autoFarmButton.MouseButton1Click:Connect(function()
+    autoFarm = not autoFarm
+    autoFarmButton.Text = autoFarm and "Auto Farm: ON" or "Auto Farm"
+    showAnimatedText("Haodepzai")
+end)
+
+flyButton.MouseButton1Click:Connect(function()
+    fly = not fly
+    flyButton.Text = fly and "Fly: ON" or "Fly"
+    showAnimatedText("Haodepzai")
+end)
+
+autoAttackButton.MouseButton1Click:Connect(function()
+    autoAttack = not autoAttack
+    autoAttackButton.Text = autoAttack and "Auto Attack: ON" or "Auto Attack"
+    showAnimatedText("Haodepzai")
+end)
